@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('settings') }} · {{ t('app_name') }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">{{ t('settings') }}</p><h1>{{ t('settings_title') }}</h1><p class="muted">{{ t('settings_intro') }}</p></div></div>
+<form method="post" class="form-panel">
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+  <div class="form-grid two-col">
+    <label>{{ t('garden_code') }}<input class="code-input" name="garden_code" value="{{ profile['garden_code'] }}" maxlength="10"><span class="field-help">{{ t('garden_code_help') }}</span></label>
+    <label>{{ t('garden_name') }}<input name="garden_name" value="{{ profile['garden_name'] }}"></label>
+    <label>{{ t('faculty') }}<input name="faculty" value="{{ profile['faculty'] }}"></label>
+    <label>{{ t('garden_title') }}<input name="garden_title" value="{{ profile['garden_title'] }}"></label>
+    <label>{{ t('postal_address') }}<input name="postal_address" value="{{ profile['postal_address'] }}"></label>
+    <label>{{ t('phone') }}<input name="phone" value="{{ profile['phone'] }}"></label>
+    <label>{{ t('contact_email') }}<input name="contact_email" value="{{ profile['contact_email'] }}"></label>
+    <label>{{ t('index_email') }}<input name="index_email" value="{{ profile['index_email'] }}"></label>
+    <label>{{ t('dean') }}<input name="dean" value="{{ profile['dean'] }}"></label>
+    <label>{{ t('director') }}<input name="director" value="{{ profile['director'] }}"></label>
+    <label class="full-field">{{ t('curators') }}<textarea name="curators" rows="3">{{ profile['curators'] }}</textarea></label>
+    <label>{{ t('index_coordinator') }}<input name="index_coordinator" value="{{ profile['index_coordinator'] }}"></label>
+    <label>{{ t('return_deadline') }}<input name="return_deadline" value="{{ profile['return_deadline'] }}"></label>
+  </div>
+  <div class="form-actions"><button class="button button-primary" type="submit">{{ t('save') }}</button></div>
+</form>
+{% endblock %}

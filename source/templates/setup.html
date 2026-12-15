@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('setup_title') }} · {{ t('app_name') }}{% endblock %}
+{% block content %}
+<section class="auth-card auth-card-wide">
+  <div class="auth-flower" aria-hidden="true">✿</div>
+  <p class="eyebrow">{{ t('app_name') }} · 01</p>
+  <h1>{{ t('setup_title') }}</h1>
+  <p class="muted">{{ t('setup_intro') }}</p>
+  <form method="post" class="stack-form">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    <fieldset>
+      <legend>{{ t('setup_admin') }}</legend>
+      <label>{{ t('username') }}<input name="username" value="{{ username }}" autocomplete="username" minlength="3" required autofocus></label>
+      <div class="form-grid two-col">
+        <label>{{ t('password') }}<input type="password" name="password" autocomplete="new-password" minlength="12" required></label>
+        <label>{{ t('confirm_password') }}<input type="password" name="confirm_password" autocomplete="new-password" minlength="12" required></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>{{ t('garden_code') }} <span class="optional">· {{ t('optional') }}</span></legend>
+      <label><input name="garden_code" value="{{ garden_code }}" maxlength="10" autocapitalize="characters" class="code-input"></label>
+      <p class="field-help">{{ t('garden_code_help') }}</p>
+    </fieldset>
+    <button class="button button-primary button-wide" type="submit">{{ t('create_admin') }}</button>
+  </form>
+</section>
+{% endblock %}

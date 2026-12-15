@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('edit_plant') if editing else t('add_plant') }} · {{ t('app_name') }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">{{ t('collection') }}</p><h1>{{ t('edit_plant') if editing else t('add_plant') }}</h1></div><a class="button button-quiet" href="{{ url_for('collection') }}">← {{ t('back') }}</a></div>
+<form method="post" class="form-panel">
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+  <p class="form-intro">{{ t('ipen_help') }}</p>
+  <div class="form-grid two-col">
+    <label>{{ t('ipen') }}<input name="ipen" value="{{ record['ipen'] if record else '' }}" placeholder="XX-0-GARDEN-00001" autocomplete="off"><span class="field-help">{{ t('ipen_help') }}</span></label>
+    <label>{{ t('family') }} <span class="required">*</span><input name="family" value="{{ record['family'] if record else '' }}" required></label>
+    <label>{{ t('scientific_name') }} <span class="required">*</span><input name="scientific_name" value="{{ record['scientific_name'] if record else '' }}" required></label>
+    <label>{{ t('synonyms') }}<input name="synonyms" value="{{ record['synonyms'] if record else '' }}"></label>
+    <label>{{ t('origin') }}<input name="origin" value="{{ record['origin'] if record else '' }}"></label>
+    <label>{{ t('usecase') }}<input name="usecase" value="{{ record['usecase'] if record else '' }}"></label>
+    <label>{{ t('climate_zone') }}<select name="climate_zone" required>{% for zone in climate_zones %}<option value="{{ zone }}" {% if record and record['climate_zone'] == zone %}selected{% elif (not record or not record['climate_zone']) and zone == 'Unknown' %}selected{% endif %}>{{ t('climate_' ~ zone|lower) }}</option>{% endfor %}</select></label>
+    <label>{{ t('national_collection') }}<select name="national_collection"><option value="NTSR" {% if record and record['national_collection'] == 'NTSR' %}selected{% endif %}>NTSR</option><option value="NSSR" {% if record and record['national_collection'] == 'NSSR' %}selected{% endif %}>NSSR</option><option value="NSC" {% if record and record['national_collection'] == 'NSC' %}selected{% endif %}>NSC</option><option value="unassigned" {% if not record or not record['national_collection'] or record['national_collection'] == 'unassigned' %}selected{% endif %}>{{ t('nc_unassigned') }}</option></select></label>
+    <label>{{ t('plant_count') }}<input type="number" min="0" step="1" name="plant_count" value="{{ record['plant_count'] if record and record['plant_count'] is not none else '' }}"></label>
+    <label>{{ t('location') }}<input name="location" value="{{ record['location'] if record else '' }}"></label>
+  </div>
+  {% if not editing or (record and not record['ipen']) %}<fieldset class="restriction-field"><legend>{{ t('ipen_restriction') }}</legend><label class="radio-label"><input type="radio" name="restriction" value="0" checked> {{ t('no_restriction') }}</label><label class="radio-label"><input type="radio" name="restriction" value="1"> {{ t('restricted') }}</label></fieldset>{% endif %}
+  <label class="full-field">{{ t('comments') }}<textarea name="comments" rows="4">{{ record['comments'] if record else '' }}</textarea></label>
+  <div class="form-actions"><a class="button button-quiet" href="{{ url_for('collection') }}">{{ t('cancel') }}</a><button class="button button-primary" type="submit">{{ t('save') }}</button></div>
+</form>
+{% endblock %}

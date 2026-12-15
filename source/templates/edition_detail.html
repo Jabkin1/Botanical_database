@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ edition.title }} · {{ t('app_name') }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">{{ t('index') }} · {{ t('edition_history') }}</p><h1>{{ edition.title }}</h1><p class="muted">{{ t('generated') }} {{ edition.created_at.strftime('%Y-%m-%d') }} · {{ rows|length }} {{ t('items') }}</p></div><div class="heading-actions"><a class="button button-secondary" href="{{ url_for('edition_docx', edition_id=edition.id) }}">↓ DOCX</a><a class="button button-primary" href="{{ url_for('edition_pdf', edition_id=edition.id) }}">↓ PDF</a></div></div>
+<section class="panel"><h2>{{ t('edition_detail') }}</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>{{ t('sequence') }}</th><th>{{ t('family') }}</th><th>{{ t('scientific_name') }}</th><th>{{ t('ipen') }}</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ loop.index }}</td><td>{{ row.family }}</td><td class="latin-name">{{ row.scientific_name }}</td><td>{% if row.ipen %}<code>{{ row.ipen }}</code>{% else %}<span class="status-pill status-muted">{{ t('ipen_pending') }}</span>{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="empty-cell">—</td></tr>{% endfor %}</tbody></table></div></section>
+<p class="back-link"><a href="{{ url_for('index_seminum') }}">← {{ t('edition_history') }}</a></p>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('users') }} · {{ t('app_name') }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">{{ t('users') }}</p><h1>{{ t('accounts_title') }}</h1><p class="muted">{{ t('accounts_intro') }}</p></div></div>
+<section class="panel account-create">
+  <h2>{{ t('new_account') }}</h2>
+  <form method="post" class="form-grid account-grid">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    <label>{{ t('username') }}<input name="username" minlength="3" required></label>
+    <label>{{ t('display_name') }}<input name="display_name"></label>
+    <label>{{ t('password') }}<input type="password" name="password" minlength="12" autocomplete="new-password" required></label>
+    <label>{{ t('confirm_password') }}<input type="password" name="confirm_password" minlength="12" autocomplete="new-password" required></label>
+    <label>{{ t('role') }}<select name="role"><option value="editor">{{ t('staff_role') }}</option><option value="admin">{{ t('admin_role') }}</option></select></label>
+    <div class="account-submit"><button class="button button-primary" type="submit">＋ {{ t('create_account') }}</button></div>
+  </form>
+</section>
+<section class="archive-section"><div class="table-wrap"><table class="data-table user-table"><thead><tr><th>{{ t('username') }}</th><th>{{ t('display_name') }}</th><th>{{ t('role') }}</th><th>{{ t('status') }}</th><th>{{ t('reset_password') }}</th><th>{{ t('actions') }}</th></tr></thead>
+<tbody>{% for user in users %}<tr>
+  <td><form id="user-update-{{ user.id }}" method="post" action="{{ url_for('user_update', user_id=user.id) }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"></form><strong>{{ user.username }}</strong>{% if user.id == current_user['id'] %}<small class="muted"> · {{ t('you') }}</small>{% endif %}</td>
+  <td><input name="display_name" value="{{ user.display_name }}" form="user-update-{{ user.id }}" aria-label="{{ t('display_name') }}"></td>
+  <td><select name="role" aria-label="{{ t('role') }}" form="user-update-{{ user.id }}"><option value="editor" {{ 'selected' if user.role == 'editor' }}>{{ t('staff_role') }}</option><option value="admin" {{ 'selected' if user.role == 'admin' }}>{{ t('admin_role') }}</option></select></td>
+  <td><label class="check-label compact-check"><input type="checkbox" name="is_active" value="1" form="user-update-{{ user.id }}" {{ 'checked' if user.is_active }}> {{ t('active') }}</label></td>
+  <td><input class="password-reset" type="password" name="password" form="user-update-{{ user.id }}" placeholder="{{ t('reset_password') }}" minlength="12" autocomplete="new-password"><input class="password-reset" type="password" name="confirm_password" form="user-update-{{ user.id }}" placeholder="{{ t('confirm_password') }}" minlength="12" autocomplete="new-password"></td>
+  <td><button class="button button-secondary button-small" type="submit" form="user-update-{{ user.id }}">{{ t('save') }}</button></td>
+</tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

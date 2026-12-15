@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('dashboard') }} · {{ t('app_name') }}{% endblock %}
+{% block content %}
+<section class="welcome-panel">
+  <div>
+    <p class="eyebrow">{{ t('app_name') }}</p>
+    <h1>{{ t('welcome') }}, {{ current_user['display_name'] }}</h1>
+    <p>{{ t('quick_start_text') }}</p>
+  </div>
+  <div class="welcome-leaf" aria-hidden="true">❧</div>
+</section>
+
+<section class="stat-grid">
+  <a class="stat-card" href="{{ url_for('collection') }}"><span class="stat-icon">♧</span><span class="stat-label">{{ t('collection') }}</span><strong>{{ counts.plants }}</strong><small>{{ t('plants') }}</small></a>
+  <a class="stat-card" href="{{ url_for('seeds') }}"><span class="stat-icon">✳</span><span class="stat-label">{{ t('seeds') }}</span><strong>{{ counts.harvests }}</strong><small>{{ t('harvests') }}</small></a>
+  <a class="stat-card stat-card-accent" href="{{ url_for('seeds', year=year) }}"><span class="stat-icon">❋</span><span class="stat-label">{{ t('current_year') }} · {{ year }}</span><strong>{{ counts.current_seeds }}</strong><small>{{ t('sufficient_for_exchange') }}</small></a>
+</section>
+
+<section class="section-heading"><div><p class="eyebrow">{{ t('quick_start') }}</p><h2>{{ t('quick_start') }}</h2></div></section>
+<div class="action-grid">
+  <a class="action-card" href="{{ url_for('collection') }}"><span>01</span><div><h3>{{ t('open_collection') }}</h3><p>{{ t('add_plant') }} · {{ t('filter') }} · {{ t('export_csv') }}</p></div><b aria-hidden="true">→</b></a>
+  <a class="action-card" href="{{ url_for('seed_new', year=year) }}"><span>02</span><div><h3>{{ t('record_harvest') }}</h3><p>{{ t('year') }} · {{ t('exchange_status') }}</p></div><b aria-hidden="true">→</b></a>
+  <a class="action-card" href="{{ url_for('seeds', year=year) }}"><span>03</span><div><h3>{{ t('prepare_index') }}</h3><p>{{ t('load_prev_years') }} · {{ t('download_docx') }} · {{ t('download_pdf') }}</p></div><b aria-hidden="true">→</b></a>
+</div>
+{% endblock %}

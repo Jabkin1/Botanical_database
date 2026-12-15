@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('collection') }} · {{ t('app_name') }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">01 · {{ t('app_name') }}</p><h1>{{ t('collection') }}</h1><p class="muted">{{ total }} {{ t('records') }}</p></div>
+  <div class="heading-actions"><a class="button button-secondary" href="{{ url_for('collection_export') }}">↓ {{ t('export_csv') }}</a><a class="button button-primary" href="{{ url_for('plant_new') }}">＋ {{ t('add_plant') }}</a></div>
+</div>
+{% if generated_mode %}<div class="flash flash-success review-banner">{{ t('generated_review') }} <a href="{{ url_for('collection') }}">{{ t('back_collection') }}</a></div>{% endif %}
+
+<form class="filter-bar" method="get" action="{{ url_for('collection') }}">
+  <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="direction" value="{{ direction }}">
+  <label class="search-field"><span class="sr-only">{{ t('search') }}</span><input type="search" name="q" value="{{ query }}" placeholder="{{ t('search') }}" list="search-options" autocomplete="off"><datalist id="search-options">{% for suggestion in suggestions %}<option value="{{ suggestion }}"></option>{% endfor %}</datalist></label>
+  <label><span class="sr-only">{{ t('family') }}</span><select name="family"><option value="">{{ t('all_families') }}</option>{% for row in families %}<option value="{{ row.family }}" {{ 'selected' if family == row.family }}>{{ row.family }}</option>{% endfor %}</select></label>
+  <label><span class="sr-only">{{ t('climate_zone') }}</span><select name="climate_zone"><option value="">{{ t('all_climates') }}</option>{% for zone in climate_zones %}<option value="{{ zone }}" {{ 'selected' if climate_zone == zone }}>{{ t('climate_' ~ zone|lower) }}</option>{% endfor %}</select></label>
+  <label><span class="sr-only">{{ t('national_collection') }}</span><select name="national_collection"><option value="">{{ t('all_national_collections') }}</option><option value="NTSR" {{ 'selected' if national_collection == 'NTSR' }}>NTSR</option><option value="NSSR" {{ 'selected' if national_collection == 'NSSR' }}>NSSR</option><option value="NSC" {{ 'selected' if national_collection == 'NSC' }}>NSC</option><option value="unassigned" {{ 'selected' if national_collection == 'unassigned' }}>{{ t('nc_unassigned') }}</option></select></label>
+  <label><span class="sr-only">{{ t('ipen_status') }}</span><select name="ipen_status"><option value="">{{ t('all_ipen') }}</option><option value="missing" {{ 'selected' if ipen_status == 'missing' }}>{{ t('ipen_missing_filter') }}</option><option value="assigned" {{ 'selected' if ipen_status == 'assigned' }}>{{ t('ipen_assigned_filter') }}</option></select></label>
+  {% if generated_mode %}<input type="hidden" name="generated" value="1">{% endif %}
+  <button class="button button-secondary" type="submit">{{ t('filter') }}</button>
+  <a class="button button-quiet" href="{{ url_for('collection') }}">{{ t('clear') }}</a>
+</form>
+
+<form action="{{ url_for('plant_delete_selected') }}" method="post" id="collection-form">
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+  <div class="table-toolbar"><span>{{ t('showing') }} {{ (page - 1) * 50 + 1 if total else 0 }}–{{ [page * 50, total]|min }} {{ t('of') }} {{ total }}</span><div class="bulk-actions">
+    {% if current_user['role'] == 'admin' %}<label class="restriction-select">{{ t('restriction_for_selected') }}<select name="restriction"><option value="0">{{ t('no_restriction') }}</option><option value="1">{{ t('restricted') }}</option></select></label><button class="button button-secondary button-small" name="action" value="generate_ipen" type="submit" onclick="return confirm('{{ t('ipen_generate_confirm') }}')">{{ t('assign_ipen') }}</button>{% endif %}
+    <button class="button button-danger button-small" name="action" value="delete" type="submit" onclick="return confirm('{{ t('confirm_bulk_delete') }}')">{{ t('delete_selected') }}</button>
+  </div></div>
+  <div class="table-wrap">
+    <table class="data-table collection-table">
+      <thead><tr>
+        <th class="check-col"><span class="sr-only">{{ t('select_all') }}</span><input type="checkbox" aria-label="{{ t('select_all') }}" onclick="document.querySelectorAll('.row-check').forEach(c => c.checked = this.checked)"></th>
+        <th><a class="sort-link" href="{{ url_for('collection', q=query, family=family, climate_zone=climate_zone, national_collection=national_collection, ipen_status=ipen_status, sort='sequence', direction='desc' if sort == 'sequence' and direction == 'asc' else 'asc', generated='1' if generated_mode else None) }}">{{ t('sequence') }}{% if sort == 'sequence' %}<span>{{ '↑' if direction == 'asc' else '↓' }}</span>{% endif %}</a></th>
+        {% for field, label_key in sort_columns %}<th><a class="sort-link" href="{{ url_for('collection', q=query, family=family, climate_zone=climate_zone, national_collection=national_collection, ipen_status=ipen_status, sort=field, direction='desc' if sort == field and direction == 'asc' else 'asc', generated='1' if generated_mode else None) }}">{{ t(label_key) }}{% if sort == field %}<span>{{ '↑' if direction == 'asc' else '↓' }}</span>{% endif %}</a></th>{% endfor %}
+        <th>{{ t('actions') }}</th>
+      </tr></thead>
+      <tbody>
+      {% for record in records %}
+        <tr>
+          <td><input type="checkbox" name="plant_ids" value="{{ record.id }}" class="row-check" aria-label="{{ t('select_all') }} {{ record.scientific_name }}"></td>
+          <td class="sequence-cell">{{ (page - 1) * 50 + loop.index }}</td>
+          <td>{% if record.ipen %}<code>{{ record.ipen }}</code>{% else %}<span class="status-pill status-muted">{{ t('ipen_pending') }}</span>{% endif %}</td><td>{{ record.family }}</td><td class="latin-name">{{ record.scientific_name }}</td>
+          <td>{{ record.synonyms or '—' }}</td><td>{{ record.origin or '—' }}</td><td>{{ record.usecase or '—' }}</td>
+          <td>{{ t('climate_' ~ record.climate_zone|lower) }}</td>
+          <td>{% if record.national_collection == 'unassigned' %}<span class="status-pill status-muted">{{ t('nc_unassigned') }}</span>{% else %}<code>{{ record.national_collection }}</code>{% endif %}</td><td>{{ record.plant_count if record.plant_count is not none else '—' }}</td>
+          <td>{{ record.location or '—' }}</td><td class="comments-cell">{{ record.comments or '—' }}</td>
+          <td><a class="text-action" href="{{ url_for('plant_edit', plant_id=record.id) }}">{{ t('edit_plant') }}</a></td>
+        </tr>
+      {% else %}<tr><td colspan="14" class="empty-cell">{{ t('no_records') }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</form>
+{% if pages > 1 %}<nav class="pagination" aria-label="{{ t('page') }}"><span>{{ t('page') }} {{ page }} {{ t('of') }} {{ pages }}</span><div>{% if page > 1 %}<a class="button button-quiet button-small" href="{{ url_for('collection', q=query, family=family, climate_zone=climate_zone, national_collection=national_collection, ipen_status=ipen_status, sort=sort, direction=direction, generated='1' if generated_mode else None, page=page-1) }}">←</a>{% endif %}{% if page < pages %}<a class="button button-quiet button-small" href="{{ url_for('collection', q=query, family=family, climate_zone=climate_zone, national_collection=national_collection, ipen_status=ipen_status, sort=sort, direction=direction, generated='1' if generated_mode else None, page=page+1) }}">→</a>{% endif %}</div></nav>{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('edit_harvest') if editing else t('new_harvest') }} · {{ t('app_name') }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">{{ t('seeds') }}</p><h1>{{ t('edit_harvest') if editing else t('new_harvest') }}</h1></div><a class="button button-quiet" href="{{ url_for('seeds') }}">← {{ t('back') }}</a></div>
+<form method="post" class="form-panel narrow-panel">
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+  {% set selected_plant = (plants|selectattr('id', 'equalto', record['plant_id']|int)|first) if record else None %}
+  <label>{{ t('plant') }} <span class="required">*</span><input id="plant-search" list="plant-options" autocomplete="off" data-required-message="{{ t('plant_required') }}" value="{{ (selected_plant.family ~ ' · ' ~ selected_plant.scientific_name ~ (' · ' ~ selected_plant.ipen if selected_plant.ipen else '')) if selected_plant else '' }}" placeholder="{{ t('plant_search') }}"><input id="plant-id" type="hidden" name="plant_id" value="{{ record['plant_id'] if record else '' }}"><datalist id="plant-options">{% for plant in plants %}<option value="{{ plant.family }} · {{ plant.scientific_name }}{% if plant.ipen %} · {{ plant.ipen }}{% endif %}" data-plant-id="{{ plant.id }}"></option>{% endfor %}</datalist><span class="field-help">{{ t('plant_search_help') }}</span></label>
+  <label>{{ t('year') }} <span class="required">*</span><input type="number" name="harvest_year" min="1900" max="2200" value="{{ record['harvest_year'] if record else default_year }}" required></label>
+  <fieldset class="restriction-field exchange-field"><legend>{{ t('exchange_status') }} <span class="required">*</span></legend><label class="radio-label"><input type="radio" name="exchange_status" value="sufficient" {% if not record or record['available'] %}checked{% endif %}> {{ t('sufficient_for_exchange') }}</label><label class="radio-label"><input type="radio" name="exchange_status" value="insufficient" {% if record and not record['available'] %}checked{% endif %}> {{ t('insufficient_for_exchange') }}</label></fieldset>
+  <label>{{ t('harvest_notes') }}<textarea name="notes" rows="4">{{ record['notes'] if record else '' }}</textarea></label>
+  <div class="form-actions"><a class="button button-quiet" href="{{ url_for('seeds') }}">{{ t('cancel') }}</a><button class="button button-primary" type="submit">{{ t('save') }}</button></div>
+</form>
+<script>
+  const plantSearch = document.getElementById('plant-search');
+  const plantId = document.getElementById('plant-id');
+  const plantOptions = Array.from(document.getElementById('plant-options').options);
+  function matchAccession() {
+    const match = plantOptions.find(option => option.value === plantSearch.value);
+    plantId.value = match ? match.dataset.plantId : '';
+  }
+  plantSearch.addEventListener('input', () => { plantSearch.setCustomValidity(''); matchAccession(); });
+  plantSearch.addEventListener('change', matchAccession);
+  plantSearch.form.addEventListener('submit', event => {
+    matchAccession();
+    if (!plantId.value) {
+      event.preventDefault();
+      plantSearch.setCustomValidity(plantSearch.dataset.requiredMessage);
+      plantSearch.reportValidity();
+    }
+  });
+</script>
+{% endblock %}

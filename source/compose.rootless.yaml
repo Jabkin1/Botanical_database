@@ -1,0 +1,16 @@
+# Local test override for environments where a rootful Docker service cannot
+# be installed. Run Docker inside a user namespace and keep the web port bound
+# to this machine's loopback interface.
+services:
+  garden-database:
+    user: "0:0"
+    network_mode: host
+    ports: !reset []
+    command: ["sh", "-c", "python manage.py migrate --fake-initial --noinput && exec gunicorn --bind 127.0.0.1:8065 --workers 2 --threads 4 --timeout 120 garden_project.wsgi:application"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8065/healthz', timeout=3)"]
+  import-examples:
+    user: "0:0"
+    network_mode: host
+networks:
+  default: !reset {}

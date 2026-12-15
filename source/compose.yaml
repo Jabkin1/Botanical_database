@@ -1,0 +1,52 @@
+services:
+  garden-database:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    volumes:
+      - garden-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  import-examples:
+    profiles: ["import"]
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - garden-data:/data
+      - ./:/imports:ro
+    command: ["python", "import_example_data.py", "--source-dir", "/imports", "--data-dir", "/data"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  restore-data:
+    profiles: ["restore"]
+    build: .
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "if [ -f /data/botanical_garden.sqlite3 ]; then echo 'Database already exists in the volume; delete it or the volume first to restore.'; exit 1; fi; cp /seed/botanical_garden.sqlite3 /data/botanical_garden.sqlite3; mkdir -p /data/title-images; if [ -d /seed/title-images ]; then cp -a /seed/title-images/. /data/title-images/; fi; chown -R 10001:10001 /data; chmod 0644 /data/botanical_garden.sqlite3; echo 'Database restored from ./deploy-data'"
+    volumes:
+      - garden-data:/data
+      - ./deploy-data:/seed:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  garden-data:

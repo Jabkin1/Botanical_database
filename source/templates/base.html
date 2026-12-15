@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#315b43">
+  <title>{% block title %}{{ t('app_name') }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') if current_user else url_for('login') }}">
+      <span class="brand-mark" aria-hidden="true">✿</span>
+      <span>{{ t('app_name') }}</span>
+    </a>
+    <div class="top-actions">
+      <div class="language-switch" aria-label="{{ t('language') }}">
+        <a class="{{ 'selected' if language == 'en' }}" href="{{ url_for('language', language='en', next=request.full_path) }}">EN</a>
+        <a class="{{ 'selected' if language == 'cs' }}" href="{{ url_for('language', language='cs', next=request.full_path) }}">ČS</a>
+      </div>
+      {% if current_user %}
+        <span class="user-name">{{ current_user['display_name'] }}</span>
+        <form action="{{ url_for('logout') }}" method="post" class="inline-form">
+          <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+          <button class="button button-quiet button-small" type="submit">{{ t('logout') }}</button>
+        </form>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if current_user %}
+  <nav class="main-nav" aria-label="{{ t('app_name') }}">
+    <a class="{{ 'active' if request.endpoint == 'index' }}" href="{{ url_for('index') }}">{{ t('dashboard') }}</a>
+    <a class="{{ 'active' if request.endpoint in ('collection', 'plant_new', 'plant_edit') }}" href="{{ url_for('collection') }}">{{ t('collection') }}</a>
+    <a class="{{ 'active' if request.endpoint in ('seeds', 'seed_new', 'seed_edit', 'seed_delete', 'index_seminum', 'edition_detail', 'edition_docx', 'edition_pdf') }}" href="{{ url_for('seeds') }}">{{ t('seeds_and_index') }}</a>
+    {% if current_user['role'] == 'admin' %}
+      <a class="{{ 'active' if request.endpoint == 'users' or request.endpoint == 'user_update' }}" href="{{ url_for('users') }}">{{ t('users') }}</a>
+      <a class="{{ 'active' if request.endpoint == 'settings' }}" href="{{ url_for('settings') }}">{{ t('settings') }}</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  <main class="page-shell {% if not current_user %}page-shell-auth{% endif %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" role="status">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">{{ t('app_name') }} <span>·</span> {{ t('language') }}: {{ t('english') if language == 'en' else t('czech') }}</footer>
+</body>
+</html>

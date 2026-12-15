@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('seeds_and_index') }} · {{ t('app_name') }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">02 · {{ t('app_name') }}</p><h1>{{ t('seeds_and_index') }}</h1><p class="muted">{{ t('year') }}: {{ year }}</p></div><a class="button button-primary" href="{{ url_for('seed_new', year=year) }}">＋ {{ t('new_harvest') }}</a></div>
+<form method="get" class="filter-bar compact-filter"><label>{{ t('select_year') }}<select name="year">{% for row in years %}<option value="{{ row.harvest_year }}" {{ 'selected' if row.harvest_year == year }}>{{ row.harvest_year }}</option>{% endfor %}{% if year not in years|map(attribute='harvest_year')|list %}<option value="{{ year }}" selected>{{ year }}</option>{% endif %}</select></label><button class="button button-secondary" type="submit">{{ t('filter') }}</button></form>
+
+<section>
+  <div class="section-heading"><div><p class="eyebrow">{{ t('seeds') }}</p><h2>{{ t('harvests_in_year') }} {{ year }}</h2></div></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>{{ t('family') }}</th><th>{{ t('scientific_name') }}</th><th>{{ t('ipen') }}</th><th>{{ t('exchange_status') }}</th><th>{{ t('harvest_notes') }}</th><th>{{ t('actions') }}</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><td>{{ row.family }}</td><td class="latin-name">{{ row.scientific_name }}</td><td>{% if row.ipen %}<code>{{ row.ipen }}</code>{% else %}<span class="status-pill status-muted">{{ t('ipen_pending') }}</span>{% endif %}</td><td><span class="status-pill {{ 'status-good' if row.available else 'status-muted' }}">{{ t('sufficient_for_exchange') if row.available else t('insufficient_for_exchange') }}</span></td><td>{{ row.notes or '—' }}</td><td class="action-cell"><a class="text-action" href="{{ url_for('seed_edit', harvest_id=row.id) }}">{{ t('edit_harvest') }}</a><form method="post" action="{{ url_for('seed_delete', harvest_id=row.id) }}" class="inline-form"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="text-action text-danger" onclick="return confirm('{{ t('confirm_delete') }}')">{{ t('delete') }}</button></form></td></tr>{% else %}<tr><td colspan="6" class="empty-cell">{{ t('no_harvests') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="section-heading"><div><p class="eyebrow">{{ t('index') }}</p><h2>{{ t('seeds_in_year') }} {{ year }}</h2></div>
+    <div class="heading-actions">
+      {% if prefill %}<a class="button button-quiet button-small" href="{{ url_for('seeds', year=year) }}">{{ t('clear') }}</a>{% endif %}
+      <form method="get" action="{{ url_for('seeds') }}" class="inline-form"><input type="hidden" name="year" value="{{ year }}"><button class="button button-secondary button-small" type="submit" name="prefill" value="1">{{ t('load_prev_years') }}</button></form>
+      <button class="button button-primary" type="submit" form="index-form">{{ t('create_edition') }} →</button>
+    </div>
+  </div>
+  {% if prefill %}<p class="muted prefill-hint">{{ t('prefill_hint') }}</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="selection-panel" id="index-form" action="{{ url_for('index_seminum') }}">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="year" value="{{ year }}">
+    <div class="image-picker">
+      <div class="image-picker-fields">
+        <label>{{ t('choose_title_image') }}<select name="title_image_id" id="title-image-select"><option value="">{{ t('no_title_image') }}</option>{% for image in images %}<option value="{{ image.id }}" data-image-url="{{ url_for('title_image_file', image_id=image.id) }}">{{ image.original_name }}</option>{% endfor %}</select></label>
+        <label>{{ t('upload_title_image') }}<input id="title-image-upload" type="file" name="title_image" accept="image/png,image/jpeg"><span class="field-help">{{ t('title_image_help') }}</span></label>
+      </div>
+      <div class="image-preview-box"><img id="title-image-preview" alt="{{ t('title_image') }}" hidden><span id="title-image-empty">{{ t('no_title_image') }}</span></div>
+    </div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th class="check-col">{{ t('select_all') }}<input type="checkbox" aria-label="{{ t('select_all') }}" onclick="document.querySelectorAll('.seed-check').forEach(c => c.checked = this.checked)"></th><th>{{ t('family') }}</th><th>{{ t('scientific_name') }}</th><th>{{ t('ipen') }}</th><th>{{ t('harvest_notes') }}</th></tr></thead>
+      <tbody>{% for row in available %}<tr><td><input class="seed-check" type="checkbox" name="harvest_ids" value="{{ row.id }}" {% if row.id in preselect_ids %}checked{% endif %} aria-label="{{ row.scientific_name }}"></td><td>{{ row.family }}</td><td class="latin-name">{{ row.scientific_name }}</td><td>{% if row.ipen %}<code>{{ row.ipen }}</code>{% else %}<span class="status-pill status-muted">{{ t('ipen_pending') }}</span>{% endif %}</td><td>{{ row.notes or '—' }}</td></tr>{% else %}<tr><td colspan="5" class="empty-cell">{{ t('no_harvests') }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if available %}<div class="selection-footer"><span>{{ available|length }} {{ t('records') }}</span><button class="button button-primary" type="submit">{{ t('create_edition') }} →</button></div>{% endif %}
+  </form>
+</section>
+
+<section class="archive-section">
+  <div class="section-heading"><div><p class="eyebrow">{{ t('archive') }}</p><h2>{{ t('edition_history') }}</h2></div></div>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>{{ t('edition') }}</th><th>{{ t('generated') }}</th><th>{{ t('items') }}</th><th>{{ t('actions') }}</th></tr></thead>
+  <tbody>{% for edition in editions %}<tr><td>{{ edition.title }}</td><td>{{ edition.created_at.strftime('%Y-%m-%d') }}</td><td>{{ edition.item_count }}</td><td class="download-links"><a class="button button-secondary button-small" href="{{ url_for('edition_docx', edition_id=edition.id) }}">↓ DOCX</a><a class="button button-primary button-small" href="{{ url_for('edition_pdf', edition_id=edition.id) }}">↓ PDF</a></td></tr>{% else %}<tr><td colspan="4" class="empty-cell">{{ t('no_editions') }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<script>
+  const imageSelect = document.getElementById('title-image-select');
+  const imageUpload = document.getElementById('title-image-upload');
+  const imagePreview = document.getElementById('title-image-preview');
+  const imageEmpty = document.getElementById('title-image-empty');
+  function showTitleImage(url) {
+    if (url) {
+      imagePreview.src = url;
+      imagePreview.hidden = false;
+      imageEmpty.hidden = true;
+    } else {
+      imagePreview.removeAttribute('src');
+      imagePreview.hidden = true;
+      imageEmpty.hidden = false;
+    }
+  }
+  imageSelect.addEventListener('change', () => {
+    imageUpload.value = '';
+    const option = imageSelect.selectedOptions[0];
+    showTitleImage(option.dataset.imageUrl || '');
+  });
+  imageUpload.addEventListener('change', () => {
+    if (imageUpload.files.length) showTitleImage(URL.createObjectURL(imageUpload.files[0]));
+  });
+</script>
+{% endblock %}
