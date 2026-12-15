@@ -80,17 +80,16 @@ docker cp "$(docker compose ps -q garden-database)":/data/botanical_garden-backu
 
 Keep backups outside the server as well. Restore by stopping the service and replacing the database in the persistent volume.
 
-## Restoring a database on a server
+## Database snapshot and restoring
 
-Copy a SQLite backup into `deploy-data/` (gitignored), then run the one-shot restore before the first start:
+The repository ships a ready SQLite snapshot in `deploy-data/botanical_garden.sqlite3` (current collection, no user accounts), so a fresh clone already contains the data. Install it into the volume before the first start:
 
 ```sh
-scp botanical_garden.sqlite3 user@server:/path/to/repo/source/deploy-data/
 docker compose --profile restore run --rm restore-data
 docker compose up -d
 ```
 
-The restore service refuses to overwrite an existing database in the volume. Title-page images are restored from `deploy-data/title-images/` if that folder is present. For local testing, `APP_ENV` defaults to `dev` (SQLite); set `APP_ENV=prod` with the `DB_*` variables only when a PostgreSQL instance is provided.
+The restore service refuses to overwrite an existing database in the volume. The snapshot has no administrator account — the first visit opens the Czech administrator setup page. Title-page images are restored from `deploy-data/title-images/` if that folder is present. To deploy a newer snapshot, replace the file in `deploy-data/`, delete the volume (`docker compose down -v` — this erases server-side data, so back up first), and run the restore again. For local testing, `APP_ENV` defaults to `dev` (SQLite); set `APP_ENV=prod` with the `DB_*` variables only when a PostgreSQL instance is provided.
 
 ## Local development
 
