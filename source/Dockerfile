@@ -17,6 +17,7 @@ COPY manage.py ./
 COPY garden_project ./garden_project
 COPY garden ./garden
 COPY import_example_data.py ./
+COPY replace_collection_data.py ./
 COPY templates ./templates
 COPY static ./static
 RUN useradd --create-home --uid 10001 garden \
