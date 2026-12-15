@@ -36,10 +36,10 @@ services:
   restore-data:
     profiles: ["restore"]
     build: .
-    user: "0:0"
+    user: "10001:10001"
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - "if [ -f /data/botanical_garden.sqlite3 ]; then echo 'Database already exists in the volume; delete it or the volume first to restore.'; exit 1; fi; cp /seed/botanical_garden.sqlite3 /data/botanical_garden.sqlite3; mkdir -p /data/title-images; if [ -d /seed/title-images ]; then cp -a /seed/title-images/. /data/title-images/; fi; chown -R 10001:10001 /data; chmod 0644 /data/botanical_garden.sqlite3; echo 'Database restored from ./deploy-data'"
+      - "if [ -f /data/botanical_garden.sqlite3 ]; then echo 'Database already exists in the volume; delete it or the volume first to restore.'; exit 1; fi; cp /seed/botanical_garden.sqlite3 /data/botanical_garden.sqlite3; mkdir -p /data/title-images; if [ -d /seed/title-images ]; then cp -a /seed/title-images/. /data/title-images/; fi; chmod 0644 /data/botanical_garden.sqlite3; echo 'Database restored from ./deploy-data'"
     volumes:
       - garden-data:/data
       - ./deploy-data:/seed:ro
